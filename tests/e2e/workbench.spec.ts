@@ -13,7 +13,7 @@ test('learners can find a track from home, clear empty results and open an exper
   const entries = main.getByRole('listitem')
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Systems workbench')
   const initialCount = await entries.count()
-  expect(initialCount).toBeGreaterThanOrEqual(106)
+  expect(initialCount).toBeGreaterThanOrEqual(158)
   const paths = await entries.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))
   expect(new Set(paths).size).toBe(initialCount)
   await track.selectOption('Stream processing')
@@ -77,7 +77,7 @@ test('invalid run settings recover to defaults and unknown experiment URLs retur
   await expect(page.getByRole('heading', { name: /not found/i })).toBeVisible()
 })
 
-test('catalog and expanded comparison remain accessible on a narrow dark screen', async ({ page }) => {
+test('catalog, expanded comparison and parameter sweep remain accessible on a narrow dark screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 750 })
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
   for (const path of ['/workbench', watermarks]) {
@@ -87,6 +87,13 @@ test('catalog and expanded comparison remain accessible on a narrow dark screen'
       await page.getByRole('button', { name: 'Pin as baseline' }).click()
       await expect(page.getByRole('button', { name: 'Remove baseline' })).toBeVisible()
       await page.getByText('Decision trace (8)', { exact: true }).click()
+      const sweep = page.getByRole('region', { name: 'Parameter sweep' })
+      await sweep.getByRole('combobox', { name: 'Input to vary' }).selectOption('lateness')
+      await sweep.getByRole('combobox', { name: 'Metric to compare' }).selectOption('Late drops')
+      const table = sweep.getByRole('table', { name: 'Late drops by Out-of-order allowance' })
+      await expect(table).toBeVisible()
+      await expect(table.getByText('Current run', { exact: true })).toBeVisible()
+      await expect.poll(() => table.evaluate(el => el.getBoundingClientRect().right <= innerWidth)).toBe(true)
     }
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -113,6 +120,45 @@ test('a learner compares direct-mapped and four-way caches for the same access p
   await expect(stride).toHaveValue('12')
   await main.getByText('Decision trace (12)', { exact: true }).click()
   await expect(main.locator('details ol li').nth(4)).toContainText('Cache hit')
+})
+
+test('inspect a density sweep while preserving its metric, pinned image choice and shareable run URL', async ({ page }) => {
+  await page.goto('/workbench/responsive-image-selection')
+  const outcome = page.getByRole('region', { name: 'Run outcome' })
+  const choice = outcome.locator('dl > div').filter({ has: page.getByText('Chosen source width', { exact: true }) }).locator('dd')
+  await expect(choice).toHaveText(['1280'])
+  await outcome.getByRole('button', { name: 'Pin as baseline' }).click()
+  await expect(choice).toHaveText(['1280', 'Baseline: 1280'])
+
+  const sweep = page.getByRole('region', { name: 'Parameter sweep' })
+  const input = sweep.getByRole('combobox', { name: 'Input to vary' })
+  const metric = sweep.getByRole('combobox', { name: 'Metric to compare' })
+  const density = page.getByRole('spinbutton', { name: /Device pixels per CSS pixel/ })
+  await input.selectOption('density')
+  await metric.selectOption('Chosen source width')
+  const table = sweep.getByRole('table', { name: 'Chosen source width by Device pixels per CSS pixel' })
+  const row = (n: number) => table.getByRole('row').filter({ has: page.getByRole('rowheader', { name: String(n), exact: true }) })
+  await expect(row(1).getByRole('cell').first()).toHaveText('640')
+  await expect(row(2).getByRole('cell')).toHaveText(['1280', 'Current run'])
+  await expect(row(3).getByRole('cell').first()).toHaveText('1600')
+  await row(3).getByRole('link', { name: 'Inspect run with Device pixels per CSS pixel set to 3' }).click()
+  await expect(density).toHaveValue('3')
+  await expect(row(3).getByRole('cell')).toHaveText(['1600', 'Current run'])
+  await expect(choice).toHaveText(['1600', 'Baseline: 1280'])
+  await expect(page).toHaveURL(url => url.searchParams.get('sweep') === 'density' && url.searchParams.get('measure') === 'Chosen source width')
+  await page.reload()
+  await expect(input).toHaveValue('density')
+  await expect(metric).toHaveValue('Chosen source width')
+  await expect(density).toHaveValue('3')
+  await expect(page.getByRole('spinbutton', { name: /Viewport width/ })).toHaveValue('640')
+  await expect(row(3).getByRole('cell')).toHaveText(['1600', 'Current run'])
+  await expect(choice).toHaveText(['1600', 'Baseline: 1280'])
+
+  await input.selectOption('')
+  await expect(sweep.getByRole('table')).toHaveCount(0)
+  await expect(metric).toHaveCount(0)
+  await expect(page).toHaveURL(url => !url.searchParams.has('sweep') && !url.searchParams.has('measure'))
+  await expect(choice).toHaveText(['1600', 'Baseline: 1280'])
 })
 
 for (const track of tracks) {

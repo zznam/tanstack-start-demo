@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { loadExperimentRun } from '../utils/workbench/serverFns'
+import { ParameterSweep } from '../components/ParameterSweep'
 import { runSearchSchema } from '../utils/workbench/search'
 
 export const Route = createFileRoute('/workbench_/$experimentId')({
@@ -17,13 +18,13 @@ export const Route = createFileRoute('/workbench_/$experimentId')({
 })
 
 function ExperimentPage() {
-  const { id, track, title, question, controls, values, report, comparison } = Route.useLoaderData()
+  const { id, track, title, question, controls, values, report, comparison, sweep } = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const pending = useRouterState({ select: state => state.isLoading })
   const runKey = JSON.stringify([id, values])
   const baseline = new Map(comparison?.metrics.map(metric => [metric.label, metric.value]))
   return (
-    <div className="demo-page space-y-6">
+    <div className="demo-page space-y-6 wrap-anywhere">
       <header>
         <Link to="/workbench" search={{ track }} className="inline-flex items-center gap-2 text-sm mb-5">
           <ArrowLeft aria-hidden="true" className="size-4" />{track} experiments
@@ -89,6 +90,12 @@ function ExperimentPage() {
           ))}
         </ol>
       </details>
+      <ParameterSweep
+        experimentId={id} controls={controls} values={values} sweep={sweep} pending={pending}
+        onChange={(key, measure) => void navigate({
+          search: prev => ({ ...prev, sweep: key, measure }), resetScroll: false,
+        })}
+      />
     </div>
   )
 }

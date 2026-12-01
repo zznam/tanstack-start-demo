@@ -1,6 +1,6 @@
 # TanStack Start Learning Lab
 
-An interactive learning project with 15 TanStack topics and a Systems workbench with 106 executable experiments across eight tracks. The lessons cover typed routing, server functions, caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
+An interactive learning project with 15 TanStack topics and a Systems workbench with 158 executable experiments across twelve tracks. The lessons cover typed routing, server functions, caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
 
 Inspired by the [TanStack Start announcement](https://tanstack.com/blog/tanstack-start-1-0). The articles are sample data, and this demo is not a production content platform.
 
@@ -57,6 +57,10 @@ For example, open `/workbench/quorum-intersection` and choose **Pin as baseline*
 
 At `/workbench/bm25-length-normalization`, set length normalization to 0. The 90-word manual ranks first because it mentions “router” seven times. Set normalization to 10 (a BM25 coefficient of 1.0) and run again. The 12-word note now ranks first with just two mentions.
 
+Use **Parameter sweep** to vary one input while keeping the others at their last run values. Choose a metric to compare up to eight samples, including both endpoints and the current value. Choose **Inspect run** on a sample to see its full trace. The URL preserves the selected input and metric along with the current experiment settings.
+
+For example, open `/workbench/rice-quotient-remainder` with its default samples. Sweep **Remainder width k (bits)** and compare **Payload bits**. Moving from zero remainder bits to two cuts the payload from 25 bits to 18. The trace shows how the shorter unary prefix for the final sample offsets the cost of the fixed remainder bits.
+
 | Track | Experiments | Models |
 | --- | ---: | --- |
 | Data systems | 14 | MVCC snapshot reads, write-ahead log recovery, snapshot write skew, LSM tombstone compaction, B+ tree range scans, memory-bounded hash joins, rendezvous shard migration, Bloom filters, external merge sorting, zone-map pruning, wait-for graph deadlocks, run-length encoding, SQL window frames, count-min sketches |
@@ -67,6 +71,10 @@ At `/workbench/bm25-length-normalization`, set length normalization to 0. The 90
 | Search and retrieval | 13 | BM25 document ranking, reciprocal rank fusion, positional phrase matching, edit-distance correction, synonym graph expansion, posting-list intersection with skips, diversity-aware reranking, quantized vector ranking, character n-gram matching, frequency-ranked prefix completion, Rocchio relevance feedback, precision and recall thresholds, drill-sideways facet counts |
 | Compilers and runtimes | 13 | Longest-match tokenization, operator precedence parsing, lexical binding and closures, constant propagation and folding, liveness-based dead-code elimination, linear-scan register allocation, loop-carried SSA phi nodes, peephole bytecode rewriting, profile-guided inlining, loop-invariant code motion, branching bytecode interpretation, polymorphic inline caches, profile-guided block layout |
 | Graph algorithms | 13 | Weighted shortest paths, topological build waves, strongly connected components, maximum flow and minimum cuts, bipartite worker matching, minimum spanning trees, bridge detection, random-surfer link ranking, conflict graph coloring, Euler walks, transitive reduction, exact multi-stop tours, farthest-first depot placement |
+| Browser rendering | 13 | Cascade layer resolution, Flex shrink redistribution, Fractional grid track sizing, Nested container query selection, Stacking context paint order, Clipped repaint damage, Layout shift impact and distance, Intersection observer thresholds, Variable-height list windowing, Responsive image candidates, Animation frame deadlines, Greedy text line wrapping, Scroll anchor compensation |
+| Encoding and compression | 13 | Canonical Huffman codes, LZ77 sliding-window matches, LZW dictionary growth, Burrows–Wheeler block transform, Move-to-front rank coding, Rice quotient and remainder coding, ZigZag signed varints, Arithmetic interval coding, Delta-of-delta timestamps, Frame-of-reference bit packing, UTF-8 scalar encoding, Hamming single-error correction and double-error detection, XOR shard erasure recovery |
+| Software verification | 13 | Pairwise test generation, Decision independence evidence, Boundary-value testing, Mutation testing a discount, Coverage-preserving suite selection, Finite-state invariant checking, Partial-order reduction, Delta debugging an editor trace, Shrinking a failed round-trip property, Contract refinement, Generated state-machine coverage, Flaky-test retry probability, Metamorphic tests for a median |
+| Observability | 13 | Histogram tail latency, Multi-window error budget alerts, Trace retention under a fixed budget, Exclusive span wall time, Metric label cardinality budgets, Counter rates across restarts, Robust latency anomaly scores, Traffic-weighted service indicators, Alert hold time and missing telemetry, Alert notification coalescing, Cross-host clock calibration, Online log template discovery, Retention rollups and hidden peaks |
 
 Each run executes a deterministic simulation in a server function using a fresh sample workload. Trace positions represent model events or virtual time. Each control displays its accepted range. The server applies the experiment's defaults for missing or out-of-range inputs and ignores unknown controls.
 
@@ -106,7 +114,7 @@ pnpm audit
 
 Additional regressions cover lesson completion without returning to the catalog, keyboard/history menu dismissal, edits made during a pending article submission, and preserving existing progress when storage reads or writes fail mid-visit and another tab changes its saved data.
 
-The workbench model tests run with `pnpm test`. They check algorithm outcomes and boundary cases for all eight tracks. The browser suite exercises search, track filtering, pinned comparisons, URL replay, invalid settings, unknown experiments, and narrow-screen accessibility. [Workbench browser tests](tests/e2e/workbench.spec.ts)
+The workbench model tests run with `pnpm test`. They check algorithm outcomes and boundary cases for all twelve tracks. The browser suite exercises search, track filtering, pinned comparisons, URL replay, invalid settings, unknown experiments, and narrow-screen accessibility. [Workbench browser tests](tests/e2e/workbench.spec.ts)
 
 The complete suite also checks keyboard skip navigation, cross-tab theme changes, clipboard recovery, literal rendering of submitted article text, recovery from failed route loaders, actual two-tab edit conflicts, committed writes with lost responses, sold-out receipt replay, and empty/exhausted feeds. Daily-challenge results can open the exact check in the practice workshop with keyboard focus; recovering a missed answer keeps the original round score and awards mastery XP only once.
 
@@ -129,7 +137,7 @@ Both `pnpm generate-routes` and `pnpm build` must reproduce the committed `src/r
 - `src/utils/gamification.ts` and `useGameProgress.ts`: knowledge checks, deterministic rewards, validated local practice history, daily challenges, focused practice, weekly missions, saved checks, spaced-review schedules, activity history, and browser subscriptions.
 - `src/utils/labServerFns.ts` and `labStore.server.ts`: validated advanced RPCs and bounded workspace state.
 - `src/utils/parallelLab.ts`: measured service orchestration, with an injectable clock for deterministic regression tests.
-- `src/utils/workbench/` contains the eight experiment collections, model contracts, registry, and validated run and catalog server functions. `src/routes/workbench.tsx` renders the catalog and `src/routes/workbench_.$experimentId.tsx` renders individual runs.
+- `src/utils/workbench/` contains the twelve experiment collections, model contracts, registry, and validated run and catalog server functions. `src/routes/workbench.tsx` renders the catalog and `src/routes/workbench_.$experimentId.tsx` renders individual runs.
 - `src/utils/reliabilityModels.ts`, `reliabilityServerFns.ts`, and `reliabilityStore.server.ts`: validated idempotency and pagination contracts, real server mutations, and bounded disposable storage.
 - `src/utils/resilienceLab.server.ts` and `resilienceServerFns.ts`: bounded shipping-policy simulation and its validated server entry point. `ScenarioRunner` displays metrics and an expandable event trace.
 - `src/utils/outboxLab.server.ts` and `outboxServerFns.ts`: atomic producer/consumer model, bounded relay attempts, and validated delivery scenarios. Production examples show the SQL transaction and unique-key requirements.
