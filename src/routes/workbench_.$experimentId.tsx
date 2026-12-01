@@ -92,8 +92,8 @@ function ExperimentPage() {
       </details>
       <ParameterSweep
         experimentId={id} controls={controls} values={values} sweep={sweep} pending={pending}
-        onChange={(key, measure) => void navigate({
-          search: prev => ({ ...prev, sweep: key, measure }), resetScroll: false,
+        onChange={(key, measure, against) => void navigate({
+          search: prev => ({ ...prev, sweep: key, measure, against }), resetScroll: false,
         })}
       />
     </div>

@@ -10,6 +10,10 @@ import { rendering } from './rendering.ts'
 import { encoding } from './encoding.ts'
 import { verification } from './verification.ts'
 import { observability } from './observability.ts'
+import { numerical } from './numerical.ts'
+import { geometry } from './geometry.ts'
+import { concurrency } from './concurrency.ts'
+import { signals } from './signals.ts'
 import { sweepInputs } from './sweep.ts'
 import { tracks } from './search.ts'
 import type { Control, Experiment } from './types'
@@ -27,6 +31,10 @@ const modelsByTrack: Record<(typeof tracks)[number], Experiment[]> = {
   'Encoding and compression': encoding,
   'Software verification': verification,
   'Observability': observability,
+  'Numerical methods': numerical,
+  'Computational geometry': geometry,
+  'Concurrent programming': concurrency,
+  'Digital signal processing': signals,
 }
 const groups = tracks.map(track => ({ track, experiments: modelsByTrack[track] }))
 
@@ -44,7 +52,7 @@ function resolveInputs(controls: Control[], requested: Record<string, number> = 
 
 export function runExperiment(
   id: string, inputs?: Record<string, number>, baseline?: Record<string, number>,
-  options: { sweep?: string; measure?: string } = {},
+  options: { sweep?: string; against?: string; measure?: string } = {},
 ) {
   for (const { track, experiments } of groups) {
     const model: Experiment | undefined = experiments.find(item => item.id === id)
@@ -53,10 +61,11 @@ export function runExperiment(
     const baseValues = baseline && resolveInputs(model.controls, baseline)
     const report = model.run(values)
     const control = model.controls.find(item => item.key === options.sweep)
+    const second = model.controls.find(item => item.key === options.against && item.key !== control?.key)
     return {
       track, id, title: model.title, question: model.question, controls: model.controls, values,
       report,
-      sweep: control ? sweepInputs(model, control, values, report, options.measure) : undefined,
+      sweep: control ? sweepInputs(model, control, values, report, options.measure, second) : undefined,
       comparison: baseValues ? { values: baseValues, metrics: model.run(baseValues).metrics } : undefined,
     }
   }
