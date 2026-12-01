@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as GamificationRouteImport } from './routes/gamification'
 import { Route as UpdatesRouteImport } from './routes/updates'
+import { Route as WorkbenchRouteImport } from './routes/workbench'
 import { Route as FeaturesAgentDxRouteImport } from './routes/features.agent-dx'
 import { Route as FeaturesCachingRouteImport } from './routes/features.caching'
 import { Route as FeaturesExecutionModesRouteImport } from './routes/features.execution-modes'
@@ -28,6 +29,7 @@ import { Route as FeaturesRoutingRouteImport } from './routes/features.routing'
 import { Route as FeaturesServerContextRouteImport } from './routes/features.server-context'
 import { Route as FeaturesServerFunctionsRouteImport } from './routes/features.server-functions'
 import { Route as FeaturesStreamingRouteImport } from './routes/features.streaming'
+import { Route as WorkbenchExperimentIdRouteImport } from './routes/workbench_.$experimentId'
 import { Route as FeaturesExecutionModesHybridRouteImport } from './routes/features.execution-modes_.hybrid'
 import { Route as FeaturesExecutionModesSpaRouteImport } from './routes/features.execution-modes_.spa'
 import { Route as FeaturesRoutingPostsPostIdRouteImport } from './routes/features.routing_.posts.$postId'
@@ -50,6 +52,11 @@ const GamificationRoute = GamificationRouteImport.update({
 const UpdatesRoute = UpdatesRouteImport.update({
   id: '/updates',
   path: '/updates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WorkbenchRoute = WorkbenchRouteImport.update({
+  id: '/workbench',
+  path: '/workbench',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeaturesAgentDxRoute = FeaturesAgentDxRouteImport.update({
@@ -127,6 +134,11 @@ const FeaturesStreamingRoute = FeaturesStreamingRouteImport.update({
   path: '/features/streaming',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkbenchExperimentIdRoute = WorkbenchExperimentIdRouteImport.update({
+  id: '/workbench_/$experimentId',
+  path: '/workbench/$experimentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeaturesExecutionModesHybridRoute =
   FeaturesExecutionModesHybridRouteImport.update({
     id: '/features/execution-modes_/hybrid',
@@ -151,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/gamification': typeof GamificationRoute
   '/updates': typeof UpdatesRoute
+  '/workbench': typeof WorkbenchRoute
   '/features/agent-dx': typeof FeaturesAgentDxRoute
   '/features/caching': typeof FeaturesCachingRoute
   '/features/execution-modes': typeof FeaturesExecutionModesRoute
@@ -166,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/features/server-context': typeof FeaturesServerContextRoute
   '/features/server-functions': typeof FeaturesServerFunctionsRoute
   '/features/streaming': typeof FeaturesStreamingRoute
+  '/workbench/$experimentId': typeof WorkbenchExperimentIdRoute
   '/features/execution-modes/hybrid': typeof FeaturesExecutionModesHybridRoute
   '/features/execution-modes/spa': typeof FeaturesExecutionModesSpaRoute
   '/features/routing/posts/$postId': typeof FeaturesRoutingPostsPostIdRoute
@@ -175,6 +189,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/gamification': typeof GamificationRoute
   '/updates': typeof UpdatesRoute
+  '/workbench': typeof WorkbenchRoute
   '/features/agent-dx': typeof FeaturesAgentDxRoute
   '/features/caching': typeof FeaturesCachingRoute
   '/features/execution-modes': typeof FeaturesExecutionModesRoute
@@ -190,6 +205,7 @@ export interface FileRoutesByTo {
   '/features/server-context': typeof FeaturesServerContextRoute
   '/features/server-functions': typeof FeaturesServerFunctionsRoute
   '/features/streaming': typeof FeaturesStreamingRoute
+  '/workbench/$experimentId': typeof WorkbenchExperimentIdRoute
   '/features/execution-modes/hybrid': typeof FeaturesExecutionModesHybridRoute
   '/features/execution-modes/spa': typeof FeaturesExecutionModesSpaRoute
   '/features/routing/posts/$postId': typeof FeaturesRoutingPostsPostIdRoute
@@ -200,6 +216,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/gamification': typeof GamificationRoute
   '/updates': typeof UpdatesRoute
+  '/workbench': typeof WorkbenchRoute
   '/features/agent-dx': typeof FeaturesAgentDxRoute
   '/features/caching': typeof FeaturesCachingRoute
   '/features/execution-modes': typeof FeaturesExecutionModesRoute
@@ -215,6 +232,7 @@ export interface FileRoutesById {
   '/features/server-context': typeof FeaturesServerContextRoute
   '/features/server-functions': typeof FeaturesServerFunctionsRoute
   '/features/streaming': typeof FeaturesStreamingRoute
+  '/workbench_/$experimentId': typeof WorkbenchExperimentIdRoute
   '/features/execution-modes_/hybrid': typeof FeaturesExecutionModesHybridRoute
   '/features/execution-modes_/spa': typeof FeaturesExecutionModesSpaRoute
   '/features/routing_/posts/$postId': typeof FeaturesRoutingPostsPostIdRoute
@@ -226,6 +244,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/gamification'
     | '/updates'
+    | '/workbench'
     | '/features/agent-dx'
     | '/features/caching'
     | '/features/execution-modes'
@@ -241,6 +260,7 @@ export interface FileRouteTypes {
     | '/features/server-context'
     | '/features/server-functions'
     | '/features/streaming'
+    | '/workbench/$experimentId'
     | '/features/execution-modes/hybrid'
     | '/features/execution-modes/spa'
     | '/features/routing/posts/$postId'
@@ -250,6 +270,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/gamification'
     | '/updates'
+    | '/workbench'
     | '/features/agent-dx'
     | '/features/caching'
     | '/features/execution-modes'
@@ -265,6 +286,7 @@ export interface FileRouteTypes {
     | '/features/server-context'
     | '/features/server-functions'
     | '/features/streaming'
+    | '/workbench/$experimentId'
     | '/features/execution-modes/hybrid'
     | '/features/execution-modes/spa'
     | '/features/routing/posts/$postId'
@@ -274,6 +296,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/gamification'
     | '/updates'
+    | '/workbench'
     | '/features/agent-dx'
     | '/features/caching'
     | '/features/execution-modes'
@@ -289,6 +312,7 @@ export interface FileRouteTypes {
     | '/features/server-context'
     | '/features/server-functions'
     | '/features/streaming'
+    | '/workbench_/$experimentId'
     | '/features/execution-modes_/hybrid'
     | '/features/execution-modes_/spa'
     | '/features/routing_/posts/$postId'
@@ -299,6 +323,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   GamificationRoute: typeof GamificationRoute
   UpdatesRoute: typeof UpdatesRoute
+  WorkbenchRoute: typeof WorkbenchRoute
   FeaturesAgentDxRoute: typeof FeaturesAgentDxRoute
   FeaturesCachingRoute: typeof FeaturesCachingRoute
   FeaturesExecutionModesRoute: typeof FeaturesExecutionModesRoute
@@ -314,6 +339,7 @@ export interface RootRouteChildren {
   FeaturesServerContextRoute: typeof FeaturesServerContextRoute
   FeaturesServerFunctionsRoute: typeof FeaturesServerFunctionsRoute
   FeaturesStreamingRoute: typeof FeaturesStreamingRoute
+  WorkbenchExperimentIdRoute: typeof WorkbenchExperimentIdRoute
   FeaturesExecutionModesHybridRoute: typeof FeaturesExecutionModesHybridRoute
   FeaturesExecutionModesSpaRoute: typeof FeaturesExecutionModesSpaRoute
   FeaturesRoutingPostsPostIdRoute: typeof FeaturesRoutingPostsPostIdRoute
@@ -347,6 +373,13 @@ declare module '@tanstack/react-router' {
       path: '/updates'
       fullPath: '/updates'
       preLoaderRoute: typeof UpdatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/workbench': {
+      id: '/workbench'
+      path: '/workbench'
+      fullPath: '/workbench'
+      preLoaderRoute: typeof WorkbenchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/features/agent-dx': {
@@ -454,6 +487,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FeaturesStreamingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workbench_/$experimentId': {
+      id: '/workbench_/$experimentId'
+      path: '/workbench/$experimentId'
+      fullPath: '/workbench/$experimentId'
+      preLoaderRoute: typeof WorkbenchExperimentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/features/execution-modes_/hybrid': {
       id: '/features/execution-modes_/hybrid'
       path: '/features/execution-modes/hybrid'
@@ -483,6 +523,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   GamificationRoute: GamificationRoute,
   UpdatesRoute: UpdatesRoute,
+  WorkbenchRoute: WorkbenchRoute,
   FeaturesAgentDxRoute: FeaturesAgentDxRoute,
   FeaturesCachingRoute: FeaturesCachingRoute,
   FeaturesExecutionModesRoute: FeaturesExecutionModesRoute,
@@ -498,6 +539,7 @@ const rootRouteChildren: RootRouteChildren = {
   FeaturesServerContextRoute: FeaturesServerContextRoute,
   FeaturesServerFunctionsRoute: FeaturesServerFunctionsRoute,
   FeaturesStreamingRoute: FeaturesStreamingRoute,
+  WorkbenchExperimentIdRoute: WorkbenchExperimentIdRoute,
   FeaturesExecutionModesHybridRoute: FeaturesExecutionModesHybridRoute,
   FeaturesExecutionModesSpaRoute: FeaturesExecutionModesSpaRoute,
   FeaturesRoutingPostsPostIdRoute: FeaturesRoutingPostsPostIdRoute,

@@ -134,6 +134,7 @@ export default function Header() {
             <Link to="/gamification" onClick={() => setMobileMenuOpen(false)}>
               Learning Quest
             </Link>
+            <Link to="/workbench" onClick={() => setMobileMenuOpen(false)}>Systems workbench</Link>
             <Link to="/about" onClick={() => setMobileMenuOpen(false)}>
               About the project
             </Link>

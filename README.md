@@ -1,6 +1,6 @@
 # TanStack Start Learning Lab
 
-An interactive learning project with 15 topics, from typed routing and server functions to caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
+An interactive learning project with 15 TanStack topics and a Systems workbench with 54 executable experiments. The lessons cover typed routing, server functions, caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
 
 Inspired by the [TanStack Start announcement](https://tanstack.com/blog/tanstack-start-1-0). The articles are sample data, and this demo is not a production content platform.
 
@@ -49,6 +49,21 @@ The server defaults to port 3000; use `PORT=3001 pnpm start` to change it. `pnpm
 
 On the initial request, default SSR runs the loader and component on the server. `data-only` runs the loader there but renders the component in the browser. `ssr: false` runs both in the browser. **Later client navigations run route loaders in the browser**; `createServerFn` is the boundary that keeps server work on the server. Bot requests may wait for all deferred content instead of receiving the progressively streamed response a browser receives.
 
+## Systems workbench
+
+Open `/workbench` to search experiment titles and questions or filter by track. The catalog URL preserves both filters. Each experiment opens at `/workbench/<experimentId>` with a runnable model, adjustable integer inputs, outcome metrics, and a decision trace.
+
+For example, open `/workbench/quorum-intersection` and choose **Pin as baseline**. With five replicas, three write acknowledgements and three read responses guarantee at least one shared replica. Lower write acknowledgements to two and choose **Run experiment**. The minimum overlap drops to zero, and the trace shows a read returning the older version. Share the resulting URL to reproduce both the current run and its baseline.
+
+| Track | Experiments | Models |
+| --- | ---: | --- |
+| Data systems | 14 | MVCC snapshot reads, write-ahead log recovery, snapshot write skew, LSM tombstone compaction, B+ tree range scans, memory-bounded hash joins, rendezvous shard migration, Bloom filters, external merge sorting, zone-map pruning, wait-for graph deadlocks, run-length encoding, SQL window frames, count-min sketches |
+| Distributed systems | 14 | Quorum intersection, vector clocks, fencing tokens, causal delivery, push gossip, consistent hashing, observed-remove sets, Merkle range repair, two-phase commit recovery, Raft election voting, Chandy–Lamport snapshots, monotonic session reads, accrual failure detection, checkpoint barrier alignment |
+| Scheduling and capacity | 14 | Deficit round robin, first-fit placement, earliest-deadline-first scheduling, autoscaler stabilization, work stealing, deadline-aware admission, token-bucket rate limiting, critical-path analysis, priority inheritance, size-or-time microbatching, dominant resource fairness, reservation-safe backfilling, AIMD concurrency control, rolling update budgets |
+| Stream processing | 12 | Event-time watermarks, session window merging, temporal table enrichment, checkpoint replay and sink commits, consumer partition rebalancing, bounded sequence reordering, changelog materialization, credit-based flow control, timed event pattern matching, distinct visitor estimation, reservoir sampling, interval stream joins |
+
+Each run executes a deterministic simulation in a server function using a fresh sample workload. Trace positions represent model events or virtual time. Each control displays its accepted range. The server applies the experiment's defaults for missing or out-of-range inputs and ignores unknown controls.
+
 ## Data and hosting limits
 
 Post data is shared by visitors to a single server process, kept in memory, and capped at 100 posts. It resets on restart and is not synchronized between instances. Input lengths and whitespace are validated on the client and server. Use a database, authentication, and abuse controls before adapting mutations for real user data.
@@ -85,6 +100,8 @@ pnpm audit
 
 Additional regressions cover lesson completion without returning to the catalog, keyboard/history menu dismissal, edits made during a pending article submission, and preserving existing progress when storage reads or writes fail mid-visit and another tab changes its saved data.
 
+The workbench model tests run with `pnpm test`. They check algorithm outcomes and boundary cases for all four tracks. The browser suite exercises search, track filtering, pinned comparisons, URL replay, invalid settings, unknown experiments, and narrow-screen accessibility. [Workbench browser tests](tests/e2e/workbench.spec.ts)
+
 The complete suite also checks keyboard skip navigation, cross-tab theme changes, clipboard recovery, literal rendering of submitted article text, recovery from failed route loaders, actual two-tab edit conflicts, committed writes with lost responses, sold-out receipt replay, and empty/exhausted feeds. Daily-challenge results can open the exact check in the practice workshop with keyboard focus; recovering a missed answer keeps the original round score and awards mastery XP only once.
 
 The [E2E guide](tests/e2e/README.md) maps journeys to suites and explains focused runs, test isolation, and failure artifacts. GitHub Actions runs the same checks, build, and browser tests for pull requests and main-branch pushes, with one isolated job per browser project and uploaded HTML reports and traces. CI rejects focused tests and flaky retries; locally tests run without retries.
@@ -106,6 +123,7 @@ Both `pnpm generate-routes` and `pnpm build` must reproduce the committed `src/r
 - `src/utils/gamification.ts` and `useGameProgress.ts`: knowledge checks, deterministic rewards, validated local practice history, daily challenges, focused practice, weekly missions, saved checks, spaced-review schedules, activity history, and browser subscriptions.
 - `src/utils/labServerFns.ts` and `labStore.server.ts`: validated advanced RPCs and bounded workspace state.
 - `src/utils/parallelLab.ts`: measured service orchestration, with an injectable clock for deterministic regression tests.
+- `src/utils/workbench/` contains the four experiment collections, model contracts, registry, and validated run and catalog server functions. `src/routes/workbench.tsx` renders the catalog and `src/routes/workbench_.$experimentId.tsx` renders individual runs.
 - `src/utils/reliabilityModels.ts`, `reliabilityServerFns.ts`, and `reliabilityStore.server.ts`: validated idempotency and pagination contracts, real server mutations, and bounded disposable storage.
 - `src/utils/resilienceLab.server.ts` and `resilienceServerFns.ts`: bounded shipping-policy simulation and its validated server entry point. `ScenarioRunner` displays metrics and an expandable event trace.
 - `src/utils/outboxLab.server.ts` and `outboxServerFns.ts`: atomic producer/consumer model, bounded relay attempts, and validated delivery scenarios. Production examples show the SQL transaction and unique-key requirements.

@@ -104,6 +104,9 @@ function HomePage() {
               Jump to advanced labs
             </button>
           </div>
+          <Link to="/workbench" className="inline-flex items-center gap-2 mt-5 font-bold text-sm">
+            Open the systems workbench <ArrowRight className="size-4" />
+          </Link>
           <p className="text-xs demo-muted mt-5">
             Interactive demos · Inspectable source · No account needed
           </p>
