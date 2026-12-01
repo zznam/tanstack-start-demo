@@ -95,3 +95,67 @@ test('registry sweeps resolved inputs and leaves the independent pinned baseline
   assert.equal(runExperiment(id, inputs, baseline, { measure: 'Verdict' })?.sweep, undefined)
   assert.equal(runExperiment('unknown-experiment', inputs, baseline, { sweep: 'minimum' }), null)
 })
+
+test('two-input sweeps evaluate each sampled coordinate exactly once and reuse the committed result', () => {
+  const { model, control, values, current } = fixture(-5, 20, 2)
+  const seen = new Set<string>()
+  const tracked: Experiment = {
+    ...model,
+    run(settings) {
+      const coord = [settings.x, settings.factor].join(',')
+      assert.ok(!seen.has(coord))
+      seen.add(coord)
+      return model.run(settings)
+    },
+  }
+  const second = model.controls[1]
+  const grid = sweepInputs(tracked, control, values, current, 'Product', second)
+  assert.deepEqual(grid.columns, { controlKey: 'factor', inputs: [1, 2, 4, 5] })
+  assert.deepEqual(grid.rows.map(row => row.input), [-5, 2, 3, 12, 20])
+  for (const row of grid.rows) {
+    assert.deepEqual(row.cells, [1, 2, 4, 5].map(factor => factor * row.input))
+    assert.equal(row.value, row.input * values.factor)
+  }
+  assert.equal(seen.size, 19)
+  assert.ok(!seen.has('2,4'))
+})
+
+test('matrix metrics can appear only on an off-axis run and keep missing values distinct from zero', () => {
+  const { model, control, values } = fixture(-1, 1, 0)
+  const conditional: Experiment = {
+    ...model,
+    run(settings) {
+      const result = model.run(settings)
+      if (settings.x === -1 && settings.factor === 5) result.metrics.push({ label: 'Corner', value: 0 })
+      return result
+    },
+  }
+  const grid = sweepInputs(conditional, control, values, conditional.run(values), 'Corner', model.controls[1])
+  assert.equal(grid.metricLabel, 'Corner')
+  assert.ok(grid.metricLabels.includes('Corner'))
+  assert.deepEqual(grid.rows.map(row => row.cells), [[null, null, null, 0], [null, null, null, null], [null, null, null, null]])
+  assert.ok(grid.rows.every(row => row.value === null))
+})
+
+test('matrix URLs retain the baseline and degrade to a one-axis sweep for invalid second controls', () => {
+  const id = 'sampled-tone-alias'
+  const baseline = { hz: 21, rate: 16 }
+  const inputs = { hz: 36, rate: 19 }
+  const search = { sweep: 'hz', against: 'rate', measure: 'Observed tone (Hz)' }
+  assert.deepEqual(runSearchSchema.parse(search), search)
+  assert.equal(runSearchSchema.parse({ ...search, against: 'x'.repeat(65) }).against, undefined)
+  const run = runExperiment(id, inputs, baseline, search)!
+  assert.deepEqual(run.comparison, { values: baseline, metrics: runExperiment(id, baseline)!.report.metrics })
+  assert.ok(run.sweep?.columns)
+  assert.deepEqual(run.sweep.columns.inputs, [8, 16, 19, 24, 32])
+  for (const row of run.sweep.rows) {
+    const expected: number[] = run.sweep.columns.inputs.map(rate => Math.min(row.input % rate, rate - row.input % rate))
+    assert.deepEqual(row.cells, expected)
+  }
+  for (const against of [undefined, 'missing', 'hz']) {
+    const one = runExperiment(id, inputs, baseline, { ...search, against })!.sweep!
+    assert.equal(one.columns, undefined)
+    assert.ok(one.rows.every(row => row.cells === undefined))
+  }
+  assert.equal(runExperiment(id, inputs, baseline, { against: 'rate' })!.sweep, undefined)
+})

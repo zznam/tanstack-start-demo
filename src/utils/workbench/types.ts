@@ -25,5 +25,6 @@ export interface SweepResult {
   controlKey: string
   metricLabels: string[]
   metricLabel: string
-  rows: { input: number; value: string | number | null }[]
+  columns?: { controlKey: string; inputs: number[] }
+  rows: { input: number; value: string | number | null; cells?: (string | number | null)[] }[]
 }

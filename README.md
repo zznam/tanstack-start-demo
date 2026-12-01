@@ -1,6 +1,6 @@
 # TanStack Start Learning Lab
 
-An interactive learning project with 15 TanStack topics and a Systems workbench with 158 executable experiments across twelve tracks. The lessons cover typed routing, server functions, caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
+An interactive learning project with 15 TanStack topics and a Systems workbench with 210 executable experiments across sixteen tracks. The lessons cover typed routing, server functions, caching, optimistic concurrency, resilient parallel loading, idempotent mutations, cursor pagination, circuit breakers, and transactional event delivery. Built with React, TanStack Start, Vite, Tailwind CSS, and Nitro's Node server preset.
 
 Inspired by the [TanStack Start announcement](https://tanstack.com/blog/tanstack-start-1-0). The articles are sample data, and this demo is not a production content platform.
 
@@ -61,6 +61,10 @@ Use **Parameter sweep** to vary one input while keeping the others at their last
 
 For example, open `/workbench/rice-quotient-remainder` with its default samples. Sweep **Remainder width k (bits)** and compare **Payload bits**. Moving from zero remainder bits to two cuts the payload from 25 bits to 18. The trace shows how the shorter unary prefix for the final sample offsets the cost of the fixed remainder bits.
 
+Choose **Second input** to compare two controls in a matrix of up to five rows and five columns. Each axis includes its endpoints and current run value. The other controls keep their last run values. Select a cell to open its trace and compare it with the pinned baseline. Sharing the URL preserves the selected axes, metric, inputs and baseline.
+
+For a reproducible example, open `/workbench/convex-minkowski-sum?sweep=width&against=radius&measure=Footprint%20area` and pin the default run. A rectangle of width 4 swept by a diamond of radius 2 covers 40 square units. Select row 4, column 0. Its zero-radius brush covers 8 square units, with 40 still shown as the baseline.
+
 | Track | Experiments | Models |
 | --- | ---: | --- |
 | Data systems | 14 | MVCC snapshot reads, write-ahead log recovery, snapshot write skew, LSM tombstone compaction, B+ tree range scans, memory-bounded hash joins, rendezvous shard migration, Bloom filters, external merge sorting, zone-map pruning, wait-for graph deadlocks, run-length encoding, SQL window frames, count-min sketches |
@@ -75,6 +79,10 @@ For example, open `/workbench/rice-quotient-remainder` with its default samples.
 | Encoding and compression | 13 | Canonical Huffman codes, LZ77 sliding-window matches, LZW dictionary growth, Burrows–Wheeler block transform, Move-to-front rank coding, Rice quotient and remainder coding, ZigZag signed varints, Arithmetic interval coding, Delta-of-delta timestamps, Frame-of-reference bit packing, UTF-8 scalar encoding, Hamming single-error correction and double-error detection, XOR shard erasure recovery |
 | Software verification | 13 | Pairwise test generation, Decision independence evidence, Boundary-value testing, Mutation testing a discount, Coverage-preserving suite selection, Finite-state invariant checking, Partial-order reduction, Delta debugging an editor trace, Shrinking a failed round-trip property, Contract refinement, Generated state-machine coverage, Flaky-test retry probability, Metamorphic tests for a median |
 | Observability | 13 | Histogram tail latency, Multi-window error budget alerts, Trace retention under a fixed budget, Exclusive span wall time, Metric label cardinality budgets, Counter rates across restarts, Robust latency anomaly scores, Traffic-weighted service indicators, Alert hold time and missing telemetry, Alert notification coalescing, Cross-host clock calibration, Online log template discovery, Retention rollups and hidden peaks |
+| Numerical methods | 13 | Bracketed root bisection, Adaptive Simpson integration, Finite-precision pivoting, Conjugate gradient iterations, Power iteration and spectral gap, Barycentric interpolation near endpoints, Euler stability for decay, Velocity Verlet energy tracking, Finite differences and cancellation, Householder weighted least squares, Quasi-Monte Carlo disk area, Golden-section minimization, Interval range subdivision |
+| Computational geometry | 13 | Monotone-chain convex hull, Winding-number point location, Closed line-segment intersection, Polygon half-plane clipping, Ear clipping a concave polygon, Bounded Voronoi cell, Divide-and-conquer closest pair, Rotating-calipers diameter, Delaunay diagonal legalization, Adaptive Bézier flattening, Douglas–Peucker path simplification, Convex Minkowski sum, Minimum enclosing disk |
+| Concurrent programming | 13 | Condition variable wakeups, Reusable worker barriers, Reader–writer lock admission, False sharing between counters, Buffered channels and rendezvous, Parallel exclusive prefix scan, Floating-point reduction order, Shared and private histograms, Fork–join grain size, Read-copy-update grace periods, Compare-and-exchange contention, Co-ranked parallel merge, Nested waits in a thread pool |
+| Digital signal processing | 13 | Tone folding under sampling, Windowing and spectral leakage, PCM quantization and overload, Echo from an impulse response, One-pole filter settling, Anti-alias filtering before decimation, Pitch ambiguity in autocorrelation, Overlap-add reconstruction gain, Rational resampling phases, Haar wavelet detail shrinkage, Adaptive reference-noise cancellation, Mid-side stereo and mono cancellation, Compressor attack and release |
 
 Each run executes a deterministic simulation in a server function using a fresh sample workload. Trace positions represent model events or virtual time. Each control displays its accepted range. The server applies the experiment's defaults for missing or out-of-range inputs and ignores unknown controls.
 
@@ -114,7 +122,7 @@ pnpm audit
 
 Additional regressions cover lesson completion without returning to the catalog, keyboard/history menu dismissal, edits made during a pending article submission, and preserving existing progress when storage reads or writes fail mid-visit and another tab changes its saved data.
 
-The workbench model tests run with `pnpm test`. They check algorithm outcomes and boundary cases for all twelve tracks. The browser suite exercises search, track filtering, pinned comparisons, URL replay, invalid settings, unknown experiments, and narrow-screen accessibility. [Workbench browser tests](tests/e2e/workbench.spec.ts)
+The workbench model tests run with `pnpm test`. They check algorithm outcomes and boundary cases for all sixteen tracks. The browser suite exercises search, track filtering, pinned comparisons, one- and two-input sweeps, URL replay, invalid settings, unknown experiments, and narrow-screen accessibility. [Workbench browser tests](tests/e2e/workbench.spec.ts)
 
 The complete suite also checks keyboard skip navigation, cross-tab theme changes, clipboard recovery, literal rendering of submitted article text, recovery from failed route loaders, actual two-tab edit conflicts, committed writes with lost responses, sold-out receipt replay, and empty/exhausted feeds. Daily-challenge results can open the exact check in the practice workshop with keyboard focus; recovering a missed answer keeps the original round score and awards mastery XP only once.
 
@@ -137,7 +145,7 @@ Both `pnpm generate-routes` and `pnpm build` must reproduce the committed `src/r
 - `src/utils/gamification.ts` and `useGameProgress.ts`: knowledge checks, deterministic rewards, validated local practice history, daily challenges, focused practice, weekly missions, saved checks, spaced-review schedules, activity history, and browser subscriptions.
 - `src/utils/labServerFns.ts` and `labStore.server.ts`: validated advanced RPCs and bounded workspace state.
 - `src/utils/parallelLab.ts`: measured service orchestration, with an injectable clock for deterministic regression tests.
-- `src/utils/workbench/` contains the twelve experiment collections, model contracts, registry, and validated run and catalog server functions. `src/routes/workbench.tsx` renders the catalog and `src/routes/workbench_.$experimentId.tsx` renders individual runs.
+- `src/utils/workbench/` contains the sixteen experiment collections, model contracts, registry, and validated run and catalog server functions. `src/routes/workbench.tsx` renders the catalog and `src/routes/workbench_.$experimentId.tsx` renders individual runs.
 - `src/utils/reliabilityModels.ts`, `reliabilityServerFns.ts`, and `reliabilityStore.server.ts`: validated idempotency and pagination contracts, real server mutations, and bounded disposable storage.
 - `src/utils/resilienceLab.server.ts` and `resilienceServerFns.ts`: bounded shipping-policy simulation and its validated server entry point. `ScenarioRunner` displays metrics and an expandable event trace.
 - `src/utils/outboxLab.server.ts` and `outboxServerFns.ts`: atomic producer/consumer model, bounded relay attempts, and validated delivery scenarios. Production examples show the SQL transaction and unique-key requirements.
