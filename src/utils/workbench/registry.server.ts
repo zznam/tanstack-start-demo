@@ -6,6 +6,11 @@ import { memory } from './memory.ts'
 import { retrieval } from './retrieval.ts'
 import { compilers } from './compilers.ts'
 import { graphs } from './graphs.ts'
+import { rendering } from './rendering.ts'
+import { encoding } from './encoding.ts'
+import { verification } from './verification.ts'
+import { observability } from './observability.ts'
+import { sweepInputs } from './sweep.ts'
 import { tracks } from './search.ts'
 import type { Control, Experiment } from './types'
 
@@ -18,6 +23,10 @@ const modelsByTrack: Record<(typeof tracks)[number], Experiment[]> = {
   'Search and retrieval': retrieval,
   'Compilers and runtimes': compilers,
   'Graph algorithms': graphs,
+  'Browser rendering': rendering,
+  'Encoding and compression': encoding,
+  'Software verification': verification,
+  'Observability': observability,
 }
 const groups = tracks.map(track => ({ track, experiments: modelsByTrack[track] }))
 
@@ -33,15 +42,21 @@ function resolveInputs(controls: Control[], requested: Record<string, number> = 
   })) as Record<string, number>
 }
 
-export function runExperiment(id: string, inputs?: Record<string, number>, baseline?: Record<string, number>) {
+export function runExperiment(
+  id: string, inputs?: Record<string, number>, baseline?: Record<string, number>,
+  options: { sweep?: string; measure?: string } = {},
+) {
   for (const { track, experiments } of groups) {
     const model: Experiment | undefined = experiments.find(item => item.id === id)
     if (!model) continue
     const values = resolveInputs(model.controls, inputs)
     const baseValues = baseline && resolveInputs(model.controls, baseline)
+    const report = model.run(values)
+    const control = model.controls.find(item => item.key === options.sweep)
     return {
       track, id, title: model.title, question: model.question, controls: model.controls, values,
-      report: model.run(values),
+      report,
+      sweep: control ? sweepInputs(model, control, values, report, options.measure) : undefined,
       comparison: baseValues ? { values: baseValues, metrics: model.run(baseValues).metrics } : undefined,
     }
   }

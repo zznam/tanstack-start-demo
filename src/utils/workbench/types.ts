@@ -20,3 +20,10 @@ export interface Experiment {
   controls: Control[]
   run: (values: Record<string, number>) => Result
 }
+
+export interface SweepResult {
+  controlKey: string
+  metricLabels: string[]
+  metricLabel: string
+  rows: { input: number; value: string | number | null }[]
+}
