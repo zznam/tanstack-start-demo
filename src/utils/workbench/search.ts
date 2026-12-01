@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
-export const tracks = ['Data systems', 'Distributed systems', 'Scheduling and capacity', 'Stream processing'] as const
+export const tracks = [
+  'Data systems', 'Distributed systems', 'Scheduling and capacity', 'Stream processing',
+  'Memory management', 'Search and retrieval', 'Compilers and runtimes', 'Graph algorithms',
+] as const
 export const catalogSchema = z.object({
   track: z.enum(tracks).optional().catch(undefined),
   q: z.string().max(120).optional().catch(undefined),

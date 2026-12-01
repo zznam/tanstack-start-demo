@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import { tracks } from '../../src/utils/workbench/search'
 
 const watermarks = '/workbench/event-time-watermarks'
 
@@ -12,7 +13,9 @@ test('learners can find a track from home, clear empty results and open an exper
   const entries = main.getByRole('listitem')
   await expect(main.getByRole('heading', { level: 1 })).toHaveText('Systems workbench')
   const initialCount = await entries.count()
-  expect(initialCount).toBeGreaterThan(50)
+  expect(initialCount).toBeGreaterThanOrEqual(106)
+  const paths = await entries.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))
+  expect(new Set(paths).size).toBe(initialCount)
   await track.selectOption('Stream processing')
   await expect(main.getByRole('heading', { name: 'Data systems' })).toHaveCount(0)
   await expect(main.getByRole('heading', { name: 'Stream processing' })).toBeVisible()
@@ -91,21 +94,68 @@ test('catalog and expanded comparison remain accessible on a narrow dark screen'
   }
 })
 
-test('every catalog link serves its own experiment and default run in the initial HTML', async ({ page, request }) => {
+test('a learner compares direct-mapped and four-way caches for the same access pattern', async ({ page }) => {
   await page.goto('/workbench')
-  const links = await page.locator('main li a').evaluateAll(items => items.map(item => ({
-    path: item.getAttribute('href')!, title: item.textContent!.trim(),
-  })))
-  expect(new Set(links.map(link => link.path)).size).toBe(links.length)
-  expect(links.length).toBeGreaterThan(50)
-  for (let offset = 0; offset < links.length; offset += 6) {
-    await Promise.all(links.slice(offset, offset + 6).map(async ({ path, title }) => {
-      const response = await request.get(path)
-      expect(response.status(), path).toBe(200)
-      const html = await response.text()
-      expect(html, path).toContain('<h1 class="demo-title">' + title.replaceAll('&', '&amp;') + '</h1>')
-      expect(html, path).toContain('Run outcome')
-      expect(html, path).toContain('Decision trace')
-    }))
-  }
+  const main = page.getByRole('main')
+  await main.getByRole('combobox', { name: 'Track' }).selectOption('Memory management')
+  await main.getByRole('region', { name: 'Memory management' }).getByRole('link', { name: 'Set-associative cache conflicts' }).click()
+  const stride = main.getByRole('spinbutton', { name: /Stride in cache lines/ })
+  const ways = main.getByRole('spinbutton', { name: /Ways per set/ })
+  const hits = main.locator('dl > div').filter({ has: page.getByText('Hits', { exact: true }) }).locator('dd')
+  await stride.fill('12')
+  await main.getByRole('button', { name: 'Run experiment' }).click()
+  await expect(hits).toHaveText(['0'])
+  await main.getByRole('button', { name: 'Pin as baseline' }).click()
+  await expect(hits).toHaveText(['0', 'Baseline: 0'])
+  await ways.fill('4')
+  await main.getByRole('button', { name: 'Run experiment' }).click()
+  await expect(hits).toHaveText(['8', 'Baseline: 0'])
+  await expect(stride).toHaveValue('12')
+  await main.getByText('Decision trace (12)', { exact: true }).click()
+  await expect(main.locator('details ol li').nth(4)).toContainText('Cache hit')
 })
+
+for (const track of tracks) {
+  test(`every ${track} link serves its experiment and a populated default run in the initial HTML`, async ({ page, request }) => {
+    await page.goto('/workbench?' + new URLSearchParams({ track }))
+    const region = page.getByRole('region', { name: track, exact: true })
+    const links = await region.getByRole('link').evaluateAll(items => items.map(item => ({
+      path: item.getAttribute('href')!, title: item.textContent!.trim(),
+    })))
+    expect(links.length).toBeGreaterThan(0)
+    expect(new Set(links.map(link => link.path)).size).toBe(links.length)
+    for (let offset = 0; offset < links.length; offset += 6) {
+      const documents = await Promise.all(links.slice(offset, offset + 6).map(async ({ path, title }) => {
+        const response = await request.get(path)
+        expect(response.status(), path).toBe(200)
+        return { path, title, html: await response.text() }
+      }))
+      const runs = await page.evaluate(docs => docs.map(({ path, title, html }) => {
+        const main = new DOMParser().parseFromString(html, 'text/html').querySelector('main')
+        const metrics = Array.from(main?.querySelectorAll('dl > div') ?? []).map(card => ({
+          label: card.querySelector('dt')?.textContent?.trim(),
+          value: card.querySelector('dd')?.textContent?.trim(),
+        }))
+        const steps = Array.from(main?.querySelectorAll('details ol li') ?? []).map(item => ({
+          action: item.querySelector('strong')?.textContent?.trim(),
+          detail: item.querySelector('p')?.textContent?.trim(),
+        }))
+        return {
+          path, title, heading: main?.querySelector('h1')?.textContent, trackLink: main?.querySelector('header a')?.textContent?.trim(),
+          outcome: main?.querySelector('#outcome-heading')?.textContent, metrics, steps,
+          summary: main?.querySelector('details summary')?.textContent,
+        }
+      }), documents)
+      for (const run of runs) {
+        expect(run.heading, run.path).toBe(run.title)
+        expect(run.trackLink, run.path).toBe(track + ' experiments')
+        expect(run.outcome, run.path).toBe('Run outcome')
+        expect(run.metrics.length, run.path).toBeGreaterThan(0)
+        expect(run.metrics.every(metric => metric.label && metric.value), run.path).toBe(true)
+        expect(run.steps.length, run.path).toBeGreaterThan(0)
+        expect(run.steps.every(step => step.action && step.detail), run.path).toBe(true)
+        expect(run.summary, run.path).toBe(`Decision trace (${run.steps.length})`)
+      }
+    }
+  })
+}

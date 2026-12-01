@@ -2,14 +2,24 @@ import { dataSystems } from './dataSystems.ts'
 import { distributed } from './distributed.ts'
 import { scheduling } from './scheduling.ts'
 import { streams } from './streams.ts'
+import { memory } from './memory.ts'
+import { retrieval } from './retrieval.ts'
+import { compilers } from './compilers.ts'
+import { graphs } from './graphs.ts'
+import { tracks } from './search.ts'
 import type { Control, Experiment } from './types'
 
-const groups = [
-  { track: 'Data systems', experiments: dataSystems },
-  { track: 'Distributed systems', experiments: distributed },
-  { track: 'Scheduling and capacity', experiments: scheduling },
-  { track: 'Stream processing', experiments: streams },
-] as const
+const modelsByTrack: Record<(typeof tracks)[number], Experiment[]> = {
+  'Data systems': dataSystems,
+  'Distributed systems': distributed,
+  'Scheduling and capacity': scheduling,
+  'Stream processing': streams,
+  'Memory management': memory,
+  'Search and retrieval': retrieval,
+  'Compilers and runtimes': compilers,
+  'Graph algorithms': graphs,
+}
+const groups = tracks.map(track => ({ track, experiments: modelsByTrack[track] }))
 
 export const catalog = groups.map(({ track, experiments }) => ({
   track,
