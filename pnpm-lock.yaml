@@ -7,6 +7,7 @@ settings:
 overrides:
   '@tailwindcss/typography>postcss-selector-parser': 7.1.6
   seroval: 1.6.11
+  '@tanstack/devtools-event-bus>ws': ^8.23.0
 
 importers:
 
@@ -1555,8 +1556,8 @@ packages:
   webpack-virtual-modules@0.6.2:
     resolution: {integrity: sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ==}
 
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
+  ws@8.23.2:
+    resolution: {integrity: sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -1998,7 +1999,7 @@ snapshots:
 
   '@tanstack/devtools-event-bus@0.4.3':
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.2
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -2801,7 +2802,7 @@ snapshots:
 
   webpack-virtual-modules@0.6.2: {}
 
-  ws@8.22.0: {}
+  ws@8.23.2: {}
 
   xmlbuilder2@4.0.3:
     dependencies:
