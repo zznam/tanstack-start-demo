@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { compareMetrics } from '../utils/workbench/comparison'
 import { loadExperimentRun } from '../utils/workbench/serverFns'
 import { ParameterSweep } from '../components/ParameterSweep'
 import { experimentSearchSchema } from '../utils/workbench/search'
@@ -24,7 +25,8 @@ function ExperimentPage() {
   const navigate = Route.useNavigate()
   const pending = useRouterState({ select: state => state.isLoading })
   const runKey = JSON.stringify([id, values])
-  const baseline = new Map(comparison?.metrics.map(metric => [metric.label, metric.value]))
+  const metrics = compareMetrics(report.metrics, comparison?.metrics ?? [])
+  const changed = metrics.filter(metric => metric.change !== 'Unchanged').length
   return (
     <div className="demo-page space-y-6 wrap-anywhere">
       <header>
@@ -34,7 +36,8 @@ function ExperimentPage() {
         <h1 className="demo-title">{title}</h1>
         <p className="demo-muted max-w-2xl">{question}</p>
       </header>
-      <form className="demo-panel" key={runKey} onSubmit={e => {
+      {/* Reloads must use the run URL, even when a browser remembers earlier edits. */}
+      <form autoComplete="off" className="demo-panel" key={runKey} onSubmit={e => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)
         const inputs = Object.fromEntries(controls.map(c => [c.key, Number(form.get(c.key))]))
@@ -70,16 +73,31 @@ function ExperimentPage() {
         </div>
         <p className="text-sm demo-muted"><strong>Run inputs</strong> · {controls.map(c => c.label + ' = ' + values[c.key]).join(' · ')}</p>
         {comparison && <p className="text-sm demo-muted"><strong>Pinned inputs</strong> · {controls.map(c => c.label + ' = ' + comparison.values[c.key]).join(' · ')}</p>}
+        {comparison && (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="text-sm font-semibold">{changed} of {metrics.length} metrics changed from baseline</p>
+            <button type="button" className="demo-button demo-button-secondary" disabled={pending}
+              onClick={() => void navigate({
+                search: prev => ({ ...prev, inputs: comparison.values, baseline: values }), resetScroll: false,
+              })}>Swap runs</button>
+          </div>
+        )}
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {report.metrics.map(metric => (
+          {metrics.map(metric => (
             <div key={metric.label} className="rounded-xl border border-[var(--line)] p-3">
-              <dt className="text-sm demo-muted">{metric.label}</dt>
-              <dd className="text-lg font-bold">{metric.value}</dd>
-              {comparison && <dd className="text-sm demo-muted">Baseline: {baseline.get(metric.label) ?? '—'}</dd>}
+              <dt className="flex flex-wrap justify-between gap-2 text-sm demo-muted">
+                <span>{metric.label}</span>
+                {comparison && <span className="font-semibold tabular-nums">
+                  <span className="sr-only">Change from baseline </span>{metric.change}
+                </span>}
+              </dt>
+              <dd className="text-lg font-bold">{metric.value ?? '—'}</dd>
+              {comparison && <dd className="text-sm demo-muted">Baseline: {metric.baseline ?? '—'}</dd>}
             </div>
           ))}
         </dl>
         <p>{report.takeaway}</p>
+        {comparison && <TraceDifference />}
       </section>
       <details className="demo-panel">
         <summary className="cursor-pointer font-bold">Decision trace ({report.steps.length})</summary>
@@ -98,6 +116,27 @@ function ExperimentPage() {
           search: prev => ({ ...prev, sweep: key, measure, against }), resetScroll: false,
         })}
       />
+    </div>
+  )
+}
+
+function TraceDifference() {
+  const { traceDifference: difference } = Route.useLoaderData()
+  if (!difference) return <p className="text-sm demo-muted">Both runs have identical traces.</p>
+  return (
+    <div className="space-y-2 border-t border-[var(--line)] pt-4">
+      <h3 className="font-bold">First trace difference at step {difference.step}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(['current', 'baseline'] as const).map(side => {
+          const step = difference[side]
+          return (
+            <div key={side} className="text-sm">
+              <strong>{side === 'current' ? 'Current run' : 'Baseline'}</strong>
+              <p className="demo-muted">{step ? step.at + ' · ' + step.action + ' · ' + step.detail : 'Trace ended'}</p>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }

@@ -14,6 +14,7 @@ import { numerical } from './numerical.ts'
 import { geometry } from './geometry.ts'
 import { concurrency } from './concurrency.ts'
 import { signals } from './signals.ts'
+import { firstDifference } from './comparison.ts'
 import { sweepInputs } from './sweep.ts'
 import { tracks } from './search.ts'
 import type { Control, Experiment } from './types'
@@ -62,13 +63,15 @@ export function runExperiment(
     const values = resolveInputs(model.controls, inputs)
     const baseValues = baseline && resolveInputs(model.controls, baseline)
     const report = model.run(values)
+    const pinned = baseValues && model.run(baseValues)
     const control = model.controls.find(item => item.key === options.sweep)
     const second = model.controls.find(item => item.key === options.against && item.key !== control?.key)
     return {
       track, id, title: model.title, question: model.question, controls: model.controls, values,
       report,
       sweep: control ? sweepInputs(model, control, values, report, options.measure, second) : undefined,
-      comparison: baseValues ? { values: baseValues, metrics: model.run(baseValues).metrics } : undefined,
+      comparison: baseValues && pinned ? { values: baseValues, metrics: pinned.metrics } : undefined,
+      traceDifference: pinned ? firstDifference(report.steps, pinned.steps) : undefined,
     }
   }
   return null

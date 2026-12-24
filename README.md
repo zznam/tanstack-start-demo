@@ -57,6 +57,8 @@ For example, open `/workbench/quorum-intersection` and choose **Pin as baseline*
 
 At `/workbench/bm25-length-normalization`, set length normalization to 0. The 90-word manual ranks first because it mentions “router” seven times. Set normalization to 10 (a BM25 coefficient of 1.0) and run again. The 12-word note now ranks first with just two mentions.
 
+Pinned comparisons show signed differences for numeric metrics, flag text changes and keep metrics unique to either run visible. The first differing trace step shows both events. **Swap runs** reverses the comparison while keeping the sweep settings.
+
 Use **Parameter sweep** to vary one input while keeping the others at their last run values. Choose a metric to compare up to eight samples, including both endpoints and the current value. Choose **Inspect run** on a sample to see its full trace. The URL preserves the selected input and metric along with the current experiment settings.
 
 For example, open `/workbench/rice-quotient-remainder` with its default samples. Sweep **Remainder width k (bits)** and compare **Payload bits**. Moving from zero remainder bits to two cuts the payload from 25 bits to 18. The trace shows how the shorter unary prefix for the final sample offsets the cost of the fixed remainder bits.
