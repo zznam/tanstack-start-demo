@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { catalog, runExperiment } from '../src/utils/workbench/registry.server.ts'
-import { runSearchSchema, tracks } from '../src/utils/workbench/search.ts'
+import { experimentMatches, runSearchSchema, tracks } from '../src/utils/workbench/search.ts'
 
 test('workbench models are discoverable and replays produce the same metrics', () => {
   assert.deepEqual(catalog.map(group => group.track), tracks)
@@ -30,4 +30,12 @@ test('shared runs ignore unknown controls and recover bounded input and baseline
   assert.deepEqual(runSearchSchema.parse({ inputs: { lateness: 1.5 }, baseline: { lateness: 8 } }),
     { inputs: undefined, baseline: { lateness: 8 } })
   assert.equal(runSearchSchema.parse({ inputs: Object.fromEntries(Array.from({ length: 17 }, (_, i) => ['key' + i, i])) }).inputs, undefined)
+})
+
+test('catalog matches all terms across tracks, IDs, questions and controls in any order', () => {
+  const group = catalog.find(item => item.track === 'Stream processing')!
+  const entry = group.entries.find(item => item.id === 'event-time-watermarks')!
+  assert.equal(experimentMatches(entry, group.track, '  allowance  STREAM timestamps event-time-watermarks '), true)
+  assert.equal(experimentMatches(entry, group.track, 'watermarks unrelated'), false)
+  assert.equal(experimentMatches(entry, group.track, '  '), true)
 })

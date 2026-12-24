@@ -51,7 +51,7 @@ On the initial request, default SSR runs the loader and component on the server.
 
 ## Systems workbench
 
-Open `/workbench` to search experiment titles and questions or filter by track. The catalog URL preserves both filters. Each experiment opens at `/workbench/<experimentId>` with a runnable model, adjustable integer inputs, outcome metrics, and a decision trace.
+Open `/workbench` to search titles, questions, experiment IDs, tracks and input labels. Words can match in any order across fields. Try **allowance watermarks** and use **Back to search results** after a run to return to the same query and track. Each experiment opens at `/workbench/<experimentId>` with a runnable model, adjustable integer inputs, outcome metrics, and a decision trace.
 
 For example, open `/workbench/quorum-intersection` and choose **Pin as baseline**. With five replicas, three write acknowledgements and three read responses guarantee at least one shared replica. Lower write acknowledgements to two and choose **Run experiment**. The minimum overlap drops to zero, and the trace shows a read returning the older version. Share the resulting URL to reproduce both the current run and its baseline.
 
