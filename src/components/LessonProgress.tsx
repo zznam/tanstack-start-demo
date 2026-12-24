@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, CheckCircle2, Circle } from 'lucide-react'
+import { practiceQuestions } from '../utils/gamification'
 import { learningTopics } from '../utils/learningTopics'
 import type { TopicId } from '../utils/learningTopics'
 import { useLearningProgress } from '../utils/useLearningProgress'
@@ -9,6 +10,7 @@ export function LessonProgress({ id }: { id: TopicId }) {
   const topic = learningTopics.find((item) => item.id === id)!
   const { completed, toggle, temporary } = useLearningProgress()
   const done = completed.includes(id)
+  const check = practiceQuestions.find(question => question.topic === id)!
   const next = learningTopics[learningTopics.indexOf(topic) + 1]
 
   return (
@@ -34,6 +36,14 @@ export function LessonProgress({ id }: { id: TopicId }) {
           {done ? <CheckCircle2 className="size-4" /> : <Circle className="size-4" />}
           {done ? 'Completed' : 'Mark as complete'}
         </button>
+        <Link
+          to="/gamification"
+          search={{ check: check.id }}
+          hash="practice"
+          className="demo-button demo-button-secondary no-underline"
+        >
+          Practice this lesson
+        </Link>
         {next ? (
           <TopicLink
             topic={next}

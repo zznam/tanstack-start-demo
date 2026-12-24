@@ -139,7 +139,7 @@ test('knowledge checks explain mistakes, persist mastery and goals, and resist r
   expect(errors).toEqual([])
 })
 
-test('all checks unlock the collection badge and daily count remains distinct', async ({
+test('the original six checks unlock the collection badge and daily count remains distinct', async ({
   page,
 }) => {
   await page.goto('/gamification')

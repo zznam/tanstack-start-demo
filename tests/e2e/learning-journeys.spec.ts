@@ -58,7 +58,8 @@ test('completing every lesson finishes all quests and undo restores the correct 
   await expect(quests.getByRole('link', { name: 'Continue quest' })).toHaveCount(0)
   const badges = page.getByRole('region', { name: 'Achievements', exact: true })
   await badges.getByRole('button', { name: 'Locked', exact: true }).click()
-  await expect(badges.getByRole('article')).toHaveCount(1)
+  await expect(badges.getByRole('article')).toHaveCount(2)
+  await expect(badges.getByRole('article', { name: 'Full recall', exact: true })).toBeVisible()
   await expect(badges.getByRole('article', { name: 'Knowledge collector', exact: true })).toBeVisible()
 
   await quests.getByRole('link', { name: 'Type-safe routing', exact: true }).click()
