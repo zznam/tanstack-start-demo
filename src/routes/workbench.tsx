@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowRight, Search } from 'lucide-react'
-import { catalogSchema, tracks } from '../utils/workbench/search'
+import { Highlight } from '../components/Highlight'
+import { catalogSchema, experimentMatches, tracks } from '../utils/workbench/search'
 import { loadExperiments } from '../utils/workbench/serverFns'
 
 export const Route = createFileRoute('/workbench')({
@@ -15,9 +16,9 @@ function WorkbenchCatalog() {
   const catalog = Route.useLoaderData()
   const search = Route.useSearch()
   const navigate = Route.useNavigate()
-  const query = search.q?.trim().toLowerCase() ?? ''
+  const query = search.q?.trim() ?? ''
   const groups = catalog.filter(group => !search.track || group.track === search.track).map(group => ({
-    ...group, entries: group.entries.filter(entry => (entry.title + ' ' + entry.question).toLowerCase().includes(query)),
+    ...group, entries: group.entries.filter(entry => experimentMatches(entry, group.track, query)),
   }))
   const count = groups.reduce((sum, group) => sum + group.entries.length, 0)
   return (
@@ -30,7 +31,7 @@ function WorkbenchCatalog() {
         <label className="font-semibold">Search experiments
           <span className="relative block mt-2">
             <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 size-4" />
-            <input type="search" maxLength={120} className="demo-input" value={search.q ?? ''} onChange={e => {
+            <input type="search" placeholder="Title, track, question or input" maxLength={120} className="demo-input" value={search.q ?? ''} onChange={e => {
               const q = e.target.value || undefined
               void navigate({ search: prev => ({ ...prev, q }), replace: true, resetScroll: false })
             }} />
@@ -47,17 +48,22 @@ function WorkbenchCatalog() {
         </label>
       </section>
       <p role="status" className="text-sm demo-muted">{count} {count === 1 ? 'experiment' : 'experiments'} found</p>
-      {!count && <Link to="/workbench" search={{}} className="demo-button demo-button-secondary">Clear filters</Link>}
+      {(query || search.track) && <Link to="/workbench" search={{}} className="demo-button demo-button-secondary">Clear filters</Link>}
       {groups.filter(group => group.entries.length).map(group => (
         <section key={group.track} aria-label={group.track}>
           <h2 className="text-2xl font-bold mb-4">{group.track}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             {group.entries.map(item => (
               <li key={item.id} className="demo-card">
-                <Link to="/workbench/$experimentId" params={{ experimentId: item.id }} className="inline-flex items-center gap-2 font-bold">
-                  {item.title}<ArrowRight aria-hidden="true" className="size-4 shrink-0" />
+                <Link to="/workbench/$experimentId" params={{ experimentId: item.id }} search={query ? { q: query, track: search.track } : {}} className="inline-flex items-center gap-2 font-bold">
+                  <span><Highlight text={item.title} query={query} /></span><ArrowRight aria-hidden="true" className="size-4 shrink-0" />
                 </Link>
-                <p className="demo-muted text-sm mt-2">{item.question}</p>
+                <p className="demo-muted text-sm mt-2"><Highlight text={item.question} query={query} /></p>
+                {query && (
+                  <p className="demo-muted mt-2 text-xs">
+                    Inputs · <Highlight text={item.inputs.join(' · ')} query={query} />
+                  </p>
+                )}
               </li>
             ))}
           </ul>

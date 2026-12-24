@@ -2,11 +2,12 @@ import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react
 import { ArrowLeft } from 'lucide-react'
 import { loadExperimentRun } from '../utils/workbench/serverFns'
 import { ParameterSweep } from '../components/ParameterSweep'
-import { runSearchSchema } from '../utils/workbench/search'
+import { experimentSearchSchema } from '../utils/workbench/search'
 
 export const Route = createFileRoute('/workbench_/$experimentId')({
-  validateSearch: runSearchSchema,
-  loaderDeps: ({ search }) => search,
+  validateSearch: experimentSearchSchema,
+  loaderDeps: ({ search: { inputs, baseline, sweep, against, measure } }) =>
+    ({ inputs, baseline, sweep, against, measure }),
   loader: async ({ params, deps }) => {
     if (params.experimentId.length > 100) throw notFound()
     const experiment = await loadExperimentRun({ data: { id: params.experimentId, ...deps } })
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/workbench_/$experimentId')({
 
 function ExperimentPage() {
   const { id, track, title, question, controls, values, report, comparison, sweep } = Route.useLoaderData()
+  const { q, track: filter } = Route.useSearch()
   const navigate = Route.useNavigate()
   const pending = useRouterState({ select: state => state.isLoading })
   const runKey = JSON.stringify([id, values])
@@ -26,8 +28,8 @@ function ExperimentPage() {
   return (
     <div className="demo-page space-y-6 wrap-anywhere">
       <header>
-        <Link to="/workbench" search={{ track }} className="inline-flex items-center gap-2 text-sm mb-5">
-          <ArrowLeft aria-hidden="true" className="size-4" />{track} experiments
+        <Link to="/workbench" search={q ? { q, track: filter } : { track }} className="inline-flex items-center gap-2 text-sm mb-5">
+          <ArrowLeft aria-hidden="true" className="size-4" />{q ? 'Back to search results' : track + ' experiments'}
         </Link>
         <h1 className="demo-title">{title}</h1>
         <p className="demo-muted max-w-2xl">{question}</p>

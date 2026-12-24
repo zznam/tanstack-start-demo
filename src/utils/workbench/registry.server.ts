@@ -40,7 +40,9 @@ const groups = tracks.map(track => ({ track, experiments: modelsByTrack[track] }
 
 export const catalog = groups.map(({ track, experiments }) => ({
   track,
-  entries: experiments.map(({ id, title, question }) => ({ id, title, question })),
+  entries: experiments.map(({ id, title, question, controls }) => ({
+    id, title, question, inputs: controls.map(control => control.label),
+  })),
 }))
 
 function resolveInputs(controls: Control[], requested: Record<string, number> = {}) {
