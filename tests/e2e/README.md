@@ -37,7 +37,7 @@ pnpm test:e2e:report
 pnpm exec playwright show-trace test-results/<failed-test>/trace.zip
 ```
 
-Failures retain screenshots, traces and accessibility snapshots under `test-results/`; `test-results/results.json` is machine-readable and `playwright-report/` contains the HTML report. CI runs each browser project in a separate job/server, uploads both directories for 14 days, allows one diagnostic retry, and still fails if a test only passes on retry. `test.only` is forbidden in CI.
+Failures retain screenshots, traces and accessibility snapshots under `test-results/`; `test-results/results.json` is machine-readable and `playwright-report/` contains the HTML report. CI runs each browser project in a separate job/server (Firefox and WebKit on `main` only), uploads both directories for 14 days, allows one diagnostic retry, and still fails if a test only passes on retry. `test.only` is forbidden in CI.
 
 ## Test isolation and scope
 

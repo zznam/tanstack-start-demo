@@ -15,20 +15,13 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.project == 'webkit' && 'macos-latest' || 'ubuntu-latest' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - project: desktop
-            os: ubuntu-latest
-          - project: mobile
-            os: ubuntu-latest
-          - project: firefox
-            os: ubuntu-latest
-          - project: webkit
-            os: macos-latest
+        # Pull requests test desktop and mobile Chromium. main tests every engine.
+        project: ${{ fromJSON(github.event_name == 'pull_request' && '["desktop", "mobile"]' || '["desktop", "mobile", "firefox", "webkit"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -37,14 +30,18 @@ jobs:
           node-version: '22'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm audit --audit-level=moderate
-      - run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - run: pnpm check
+      # These do not depend on the browser, so one job runs them.
+      - if: matrix.project == 'desktop'
+        run: pnpm audit --audit-level=moderate
+      - if: matrix.project == 'desktop'
+        run: pnpm check
       - name: Check CLI-generated route tree
+        if: matrix.project == 'desktop'
         run: git diff --exit-code -- src/routeTree.gen.ts
       - run: pnpm build
       - name: Check build-generated route tree
         run: git diff --exit-code -- src/routeTree.gen.ts
+      - run: pnpm exec playwright install --with-deps ${{ contains(fromJSON('["firefox", "webkit"]'), matrix.project) && matrix.project || 'chromium' }}
       - run: pnpm test:e2e --project=${{ matrix.project }} --max-failures=1
       - name: Upload browser report and failure traces
         if: ${{ !cancelled() }}

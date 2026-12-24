@@ -130,7 +130,7 @@ The workbench model tests run with `pnpm test`. They check algorithm outcomes an
 
 The complete suite also checks keyboard skip navigation, cross-tab theme changes, clipboard recovery, literal rendering of submitted article text, recovery from failed route loaders, actual two-tab edit conflicts, committed writes with lost responses, sold-out receipt replay, and empty/exhausted feeds. Daily-challenge results can open the exact check in the practice workshop with keyboard focus; recovering a missed answer keeps the original round score and awards mastery XP only once.
 
-The [E2E guide](tests/e2e/README.md) maps journeys to suites and explains focused runs, test isolation, and failure artifacts. GitHub Actions runs the same checks, build, and browser tests for pull requests and main-branch pushes, with one isolated job per browser project and uploaded HTML reports and traces. CI rejects focused tests and flaky retries; locally tests run without retries.
+The [E2E guide](tests/e2e/README.md) maps journeys to suites and explains focused runs, test isolation, and failure artifacts. GitHub Actions runs the same checks and build for pull requests and main-branch pushes. Pull requests run the desktop and mobile Chromium projects and `main` adds Firefox and WebKit, with one isolated job per browser project and uploaded HTML reports and traces. CI rejects focused tests and flaky retries; locally tests run without retries.
 
 The targeted `postcss-selector-parser` override patches the parser used by Tailwind Typography. Keep it until Typography adopts a patched parser, then remove it and rerun the build and accessibility/browser checks.
 
