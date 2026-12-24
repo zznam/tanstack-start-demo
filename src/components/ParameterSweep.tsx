@@ -27,7 +27,7 @@ export function ParameterSweep({ experimentId, controls, values, sweep, pending,
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="min-w-0 text-sm font-semibold">
           Input to vary
-          <select
+          <select autoComplete="off"
             className="demo-select mt-2"
             disabled={pending}
             value={sweep?.controlKey ?? ''}
@@ -48,7 +48,7 @@ export function ParameterSweep({ experimentId, controls, values, sweep, pending,
         {sweep && (
           <label className="min-w-0 text-sm font-semibold">
             Metric to compare
-            <select
+            <select autoComplete="off"
               className="demo-select mt-2"
               disabled={pending}
               value={sweep.metricLabel}
@@ -63,7 +63,7 @@ export function ParameterSweep({ experimentId, controls, values, sweep, pending,
         {sweep && controls.length > 1 && (
           <label className="min-w-0 text-sm font-semibold">
             Second input
-            <select
+            <select autoComplete="off"
               className="demo-select mt-2"
               disabled={pending}
               value={second?.key ?? ''}

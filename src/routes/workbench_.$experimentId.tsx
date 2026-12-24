@@ -34,7 +34,8 @@ function ExperimentPage() {
         <h1 className="demo-title">{title}</h1>
         <p className="demo-muted max-w-2xl">{question}</p>
       </header>
-      <form className="demo-panel" key={runKey} onSubmit={e => {
+      {/* Reloads must use the run URL, even when a browser remembers earlier edits. */}
+      <form autoComplete="off" className="demo-panel" key={runKey} onSubmit={e => {
         e.preventDefault()
         const form = new FormData(e.currentTarget)
         const inputs = Object.fromEntries(controls.map(c => [c.key, Number(form.get(c.key))]))

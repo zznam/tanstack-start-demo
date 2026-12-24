@@ -13,6 +13,8 @@ test('compare trace events and swap runs without losing the sweep or browser his
   await outcome.getByRole('button', { name: 'Swap runs' }).click()
   await expect(accepted).toContainText('-2')
   await expect(accepted.locator('dd')).toHaveText(['6', 'Baseline: 8'])
+  // Unsubmitted edits must not override the shared run on a reload.
+  await page.getByRole('spinbutton').fill('8')
   await page.reload()
   await expect(page.getByRole('combobox', { name: 'Input to vary' })).toHaveValue('lateness')
   await expect(page.getByRole('spinbutton')).toHaveValue('3')
