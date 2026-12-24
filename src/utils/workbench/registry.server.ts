@@ -68,11 +68,8 @@ export function runExperiment(
       track, id, title: model.title, question: model.question, controls: model.controls, values,
       report,
       sweep: control ? sweepInputs(model, control, values, report, options.measure, second) : undefined,
-      comparison: baseValues && pinned ? {
-        values: baseValues,
-        metrics: pinned.metrics,
-        difference: firstDifference(report.steps, pinned.steps),
-      } : undefined,
+      comparison: baseValues && pinned ? { values: baseValues, metrics: pinned.metrics } : undefined,
+      traceDifference: pinned ? firstDifference(report.steps, pinned.steps) : undefined,
     }
   }
   return null

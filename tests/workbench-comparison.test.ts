@@ -21,5 +21,5 @@ test('trace comparison finds changed details and handles shorter and identical t
   assert.deepEqual(firstDifference([step], [step, step]), { step: 2, current: null, baseline: step })
   assert.equal(firstDifference([step, step], [step, { ...step, detail: 'Second' }])?.step, 2)
   const run = runExperiment('event-time-watermarks', { lateness: 12 }, { lateness: 3 })
-  assert.equal(run?.comparison?.difference?.step, 1)
+  assert.equal(run?.traceDifference?.step, 1)
 })

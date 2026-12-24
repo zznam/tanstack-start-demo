@@ -19,13 +19,12 @@ export const Route = createFileRoute('/workbench_/$experimentId')({
 })
 
 function ExperimentPage() {
-  const { id, track, title, question, controls, values, report, comparison, sweep } = Route.useLoaderData()
+  const { id, track, title, question, controls, values, report, comparison, sweep, traceDifference: difference } = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const pending = useRouterState({ select: state => state.isLoading })
   const runKey = JSON.stringify([id, values])
   const metrics = compareMetrics(report.metrics, comparison?.metrics ?? [])
   const changed = metrics.filter(metric => metric.change !== 'Unchanged').length
-  const difference = comparison?.difference
   return (
     <div className="demo-page space-y-6 wrap-anywhere">
       <header>
