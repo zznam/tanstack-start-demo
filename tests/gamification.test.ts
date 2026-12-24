@@ -38,7 +38,7 @@ test('existing lesson completion earns deterministic XP without toggle or duplic
     learningTopics.map((topic) => topic.id),
     practiceQuestions.map((item) => item.id),
   )
-  assert.equal(all.xp, 3100)
+  assert.equal(all.xp, 3550)
   assert.ok(all.badges.every((badge) => badge.current === badge.target))
 })
 
@@ -338,13 +338,13 @@ test('daily challenges are stable, rotate through the full bank and never duplic
 
 test('focused practice distinguishes mastery from today and recovers empty queues tomorrow', () => {
   const state = answerQuestion(emptyGameProgress(), 'url-state', 1, today)
-  assert.equal(focusedQuestions(state, today, 'all').length, 6)
-  assert.equal(focusedQuestions(state, today, 'unmastered').length, 5)
-  assert.equal(focusedQuestions(state, today, 'today').length, 5)
-  assert.equal(focusedQuestions(state, shiftDay(today, 1), 'today').length, 6)
+  assert.equal(focusedQuestions(state, today, 'all').length, practiceQuestions.length)
+  assert.equal(focusedQuestions(state, today, 'unmastered').length, practiceQuestions.length - 1)
+  assert.equal(focusedQuestions(state, today, 'today').length, practiceQuestions.length - 1)
+  assert.equal(focusedQuestions(state, shiftDay(today, 1), 'today').length, practiceQuestions.length)
   assert.equal(
     focusedQuestions(state, shiftDay(today, 1), 'unmastered').length,
-    5,
+    practiceQuestions.length - 1,
   )
   let complete = state
   for (const question of practiceQuestions)
@@ -353,6 +353,24 @@ test('focused practice distinguishes mastery from today and recovers empty queue
   assert.deepEqual(focusedQuestions(complete, today, 'today'), [])
   assert.equal(
     focusedQuestions(complete, shiftDay(today, 1), 'today').length,
-    6,
+    practiceQuestions.length,
   )
+})
+
+test('each lesson has exactly one check', () => {
+  assert.deepEqual(
+    practiceQuestions.map(question => question.topic).sort(),
+    learningTopics.map(topic => topic.id).sort(),
+  )
+})
+
+test('the six original checks retain their XP and collector badge', () => {
+  const rewards = getRewards([], [
+    'url-state', 'server-boundary', 'cache-refresh', 'safe-retry', 'partial-success', 'event-delivery',
+  ])
+  assert.equal(rewards.xp, 300)
+  const collector = rewards.badges.find(b => b.id === 'practice-master')!
+  assert.equal(collector.current, collector.target)
+  const full = rewards.badges.find(b => b.id === 'all-checks')!
+  assert.ok(full.current < full.target)
 })

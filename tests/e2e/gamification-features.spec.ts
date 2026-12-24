@@ -85,6 +85,8 @@ test('daily challenge scores first attempts, explains misses, and replays withou
 test('focused practice keeps feedback visible, advances through remaining checks and handles empty queues', async ({
   page,
 }) => {
+  // This journey now completes all 15 questions on every browser.
+  test.setTimeout(60_000)
   await page.clock.setFixedTime(new Date(`${day}T12:00:00`))
   await page.goto('/gamification')
   await expect(page.getByRole('button', { name: 'Start daily challenge' })).toBeEnabled()
@@ -105,17 +107,18 @@ test('focused practice keeps feedback visible, advances through remaining checks
       .click()
     await expect(practice.getByRole('status')).toContainText('Correct!')
     await expect(
-      practice.getByText(`${5 - index} checks remaining in this focus`, {
+      practice.getByText(`${practiceQuestions.length - index - 1} checks remaining in this focus`, {
         exact: true,
       }),
     ).toBeVisible()
-    if (index < 5)
+    if (index < practiceQuestions.length - 1)
       await practice.getByRole('button', { name: 'Next check' }).click()
   }
   await expect(
     practice.getByRole('button', { name: 'Next check' }),
   ).toBeDisabled()
-  await expect(page.getByTestId('total-xp')).toHaveText('300 XP')
+  await expect(page.getByTestId('total-xp')).toHaveText('750 XP')
+  await expect(page.getByRole('article', { name: 'Full recall' })).toContainText('Earned')
   await practice
     .getByLabel('Practice focus', { exact: true })
     .selectOption('today')
@@ -125,7 +128,7 @@ test('focused practice keeps feedback visible, advances through remaining checks
   await expect(practice.getByRole('radio')).toHaveCount(0)
   await advanceCalendar(page, 24 * 60 * 60 * 1000)
   await expect(
-    practice.getByText('6 checks remaining in this focus', { exact: true }),
+    practice.getByText('15 checks remaining in this focus', { exact: true }),
   ).toBeVisible()
   await expect(practice.getByRole('radio')).toHaveCount(3)
   await practice

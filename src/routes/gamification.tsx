@@ -19,6 +19,7 @@ import { TopicLink } from '../components/TopicLink'
 import { learningTopics } from '../utils/learningTopics'
 import {
   getRewards,
+  practiceQuestions,
   practiceSummary,
   questTracks,
   xpPerTopic,
@@ -28,6 +29,10 @@ import type { QuestionId } from '../utils/gamification'
 import { useLearningProgress } from '../utils/useLearningProgress'
 
 export const Route = createFileRoute('/gamification')({
+  validateSearch: (search): { check?: QuestionId } => {
+    const check = practiceQuestions.find(question => question.id === search.check)
+    return check ? { check: check.id } : {}
+  },
   head: () => ({
     meta: [
       { title: 'Learning Quest | TanStack Learning Lab' },
@@ -42,6 +47,7 @@ export const Route = createFileRoute('/gamification')({
 })
 
 function GamificationPage() {
+  const { check } = Route.useSearch()
   const { completed } = useLearningProgress()
   const {
     progress,
@@ -265,8 +271,8 @@ function GamificationPage() {
         }
       />
       <PracticeWorkshop
-        key={practiceRequest?.sequence ?? 0}
-        initialQuestion={practiceRequest?.id}
+        key={practiceRequest?.sequence ?? check ?? 'default'}
+        initialQuestion={practiceRequest?.id ?? check}
         progress={progress}
         today={today}
         onAnswer={answer}
@@ -427,7 +433,7 @@ function GamificationPage() {
         {visibleBadges.length === 0 && (
           <p role="status" className="demo-panel demo-muted">
             {badgeFilter === 'earned'
-              ? 'Your collection starts with one completed lesson or all six knowledge checks.'
+              ? 'Your collection starts with one completed lesson or six different knowledge checks.'
               : 'You have earned every badge. Keep practicing!'}
           </p>
         )}
