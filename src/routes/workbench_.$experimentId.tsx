@@ -19,7 +19,7 @@ export const Route = createFileRoute('/workbench_/$experimentId')({
 })
 
 function ExperimentPage() {
-  const { id, track, title, question, controls, values, report, comparison, sweep, traceDifference: difference } = Route.useLoaderData()
+  const { id, track, title, question, controls, values, report, comparison, sweep } = Route.useLoaderData()
   const navigate = Route.useNavigate()
   const pending = useRouterState({ select: state => state.isLoading })
   const runKey = JSON.stringify([id, values])
@@ -94,22 +94,7 @@ function ExperimentPage() {
           ))}
         </dl>
         <p>{report.takeaway}</p>
-        {comparison && (difference ? (
-          <div className="space-y-2 border-t border-[var(--line)] pt-4">
-            <h3 className="font-bold">First trace difference at step {difference.step}</h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {(['current', 'baseline'] as const).map(side => {
-                const step = difference[side]
-                return (
-                  <div key={side} className="text-sm">
-                    <strong>{side === 'current' ? 'Current run' : 'Baseline'}</strong>
-                    <p className="demo-muted">{step ? step.at + ' · ' + step.action + ' · ' + step.detail : 'Trace ended'}</p>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        ) : <p className="text-sm demo-muted">Both runs have identical traces.</p>)}
+        {comparison && <TraceDifference />}
       </section>
       <details className="demo-panel">
         <summary className="cursor-pointer font-bold">Decision trace ({report.steps.length})</summary>
@@ -128,6 +113,27 @@ function ExperimentPage() {
           search: prev => ({ ...prev, sweep: key, measure, against }), resetScroll: false,
         })}
       />
+    </div>
+  )
+}
+
+function TraceDifference() {
+  const { traceDifference: difference } = Route.useLoaderData()
+  if (!difference) return <p className="text-sm demo-muted">Both runs have identical traces.</p>
+  return (
+    <div className="space-y-2 border-t border-[var(--line)] pt-4">
+      <h3 className="font-bold">First trace difference at step {difference.step}</h3>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(['current', 'baseline'] as const).map(side => {
+          const step = difference[side]
+          return (
+            <div key={side} className="text-sm">
+              <strong>{side === 'current' ? 'Current run' : 'Baseline'}</strong>
+              <p className="demo-muted">{step ? step.at + ' · ' + step.action + ' · ' + step.detail : 'Trace ended'}</p>
+            </div>
+          )
+        })}
+      </div>
     </div>
   )
 }
