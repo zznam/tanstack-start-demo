@@ -59,4 +59,5 @@ export function readGameProgressRaw() {
 /** Replaces stored progress, e.g. from a validated backup. */
 export function replaceGameProgress(raw: string) {
   store.save(() => raw)
+  return !store.getSnapshot().temporary
 }

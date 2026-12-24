@@ -4,8 +4,9 @@ import {
   backupFileName,
   createBackup,
   parseBackup,
+  mergeBackup,
 } from '../src/utils/progressBackup.ts'
-import { practiceQuestions } from '../src/utils/gamification.ts'
+import { emptyGameProgress, practiceQuestions } from '../src/utils/gamification.ts'
 import { learningTopics } from '../src/utils/learningTopics.ts'
 
 const today = '2026-11-27'
@@ -71,7 +72,7 @@ test('drops unknown topics and future practice days from a hand-edited file', ()
       app: 'tanstack-start-learning-lab',
       version: 1,
       learning: { version: 1, completed: [second.id, 'made-up'] },
-      game: { version: 1, practiceDays: { '2099-01-01': [question] } },
+      game: { ...emptyGameProgress(), practiceDays: { '2099-01-01': [question] } },
     }),
     today,
   )
@@ -85,4 +86,44 @@ test('drops unknown topics and future practice days from a hand-edited file', ()
 
 test('file name carries the local day', () => {
   assert.equal(backupFileName(today), 'tanstack-learning-progress-2026-11-27.json')
+})
+
+test('rejects incomplete, mistyped and unsupported nested stores before replacement', () => {
+  const backup = createBackup({ learning: '', game: '' }, new Date(), today)
+  for (const patch of [
+    { learning: undefined }, { game: null }, { learning: { version: 2, completed: [] } },
+    { learning: { version: 1, completed: 'wrong' } }, { game: { version: 1 } },
+    { game: { ...backup.game, version: 2 } }, { game: { ...backup.game, mastered: [1] } },
+    { game: { ...backup.game, practiceDays: { [today]: false } } },
+  ]) {
+    assert.equal(parseBackup(JSON.stringify({ ...backup, ...patch }), today).ok, false)
+  }
+})
+
+test('merge deduplicates practice, keeps goals and uses the latest review with same-day misses first', () => {
+  const other = practiceQuestions[1].id
+  const success = { stage: 1 as const, lastReviewed: today, due: '2026-11-28' }
+  const miss = { stage: 0 as const, lastReviewed: today, due: today }
+  const local = {
+    learning: JSON.stringify({ version: 1, completed: [first.id] }),
+    game: JSON.stringify({
+      ...emptyGameProgress(), dailyGoal: 3, mastered: [question], saved: [question],
+      practiceDays: { [today]: [question] },
+      reviews: { [question]: success, [other]: { stage: 0, lastReviewed: '2026-11-26', due: '2026-11-26' } },
+    }),
+  }
+  const file = createBackup(local, new Date(), today)
+  file.learning.completed = [second.id]
+  file.game = {
+    ...emptyGameProgress(), saved: [other], mastered: [question, other],
+    practiceDays: { [today]: [question, other], '2026-11-26': [other] },
+    reviews: { [question]: miss, [other]: success },
+  }
+  const result = parseBackup(JSON.stringify(file), today)
+  assert.ok(result.ok)
+  const merged = mergeBackup(local, result.value, today)
+  assert.deepEqual(merged.summary, { topics: 2, mastered: 2, practiceDays: 2 })
+  assert.deepEqual(JSON.parse(merged.gameRaw), { ...file.game, dailyGoal: 3, saved: [question, other] })
+  const again = mergeBackup({ learning: merged.learningRaw, game: merged.gameRaw }, result.value, today)
+  assert.deepEqual(JSON.parse(again.gameRaw), JSON.parse(merged.gameRaw))
 })

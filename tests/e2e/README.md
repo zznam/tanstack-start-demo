@@ -53,4 +53,4 @@ Failures retain screenshots, traces and accessibility snapshots under `test-resu
 
 Implemented: reliable loader retry, actionable empty/exhausted pagination states, direct practice from challenge results, and repeatable cross-browser CI with retained failure artifacts. Each addresses a concrete recovery or verification gap and has user-facing regression coverage.
 
-Deferred ideas: downloadable progress backups, shareable practice-filter URLs and real-device smoke tests. These need broader product/storage or hosting decisions and are separate from the current local learning flows.
+Deferred ideas: shareable practice-filter URLs and real-device smoke tests. These need broader product/storage or hosting decisions and are separate from the current local learning flows.

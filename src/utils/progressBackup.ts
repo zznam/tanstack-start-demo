@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { parseGameProgress } from './gamification.ts'
 import type { GameProgress } from './gamification.ts'
 import { parseProgress } from './learningTopics.ts'
@@ -43,6 +44,25 @@ export function backupFileName(today: string) {
   return `tanstack-learning-progress-${today}.json`
 }
 
+// Reject damaged stores before the tolerant local parsers can turn them into empty progress.
+const ids = z.array(z.string())
+const stores = z.object({
+  learning: z.object({ version: z.literal(1), completed: ids }),
+  game: z.object({
+    version: z.literal(1),
+    mastered: ids,
+    saved: ids,
+    dailyGoal: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    weeklyGoal: z.union([z.literal(3), z.literal(5), z.literal(7)]),
+    practiceDays: z.record(z.string(), ids),
+    reviews: z.record(z.string(), z.object({
+      stage: z.number().int().min(0).max(4),
+      lastReviewed: z.string(),
+      due: z.string(),
+    })),
+  }),
+})
+
 /**
  * Validates an uploaded backup. Rejects files from other apps or future versions outright;
  * inside a valid file, unknown topics, questions and out-of-range days are dropped by the
@@ -68,18 +88,50 @@ export function parseBackup(
       ok: false,
       error: 'This backup was made by a different version of the lab.',
     }
-  const completed = parseProgress(JSON.stringify(data.learning ?? null))
-  const game = parseGameProgress(JSON.stringify(data.game ?? null), today)
+  const parsed = stores.safeParse(data)
+  if (!parsed.success)
+    return { ok: false, error: 'The backup has incomplete or unsupported progress data.' }
+  const completed = parseProgress(JSON.stringify(parsed.data.learning))
+  const game = parseGameProgress(JSON.stringify(parsed.data.game), today)
+  return { ok: true, value: restored(completed, game) }
+}
+
+function restored(completed: TopicId[], game: GameProgress): RestoredProgress {
   return {
-    ok: true,
-    value: {
-      learningRaw: JSON.stringify({ version: 1, completed }),
-      gameRaw: JSON.stringify(game),
-      summary: {
-        topics: completed.length,
-        mastered: game.mastered.length,
-        practiceDays: Object.keys(game.practiceDays).length,
-      },
+    learningRaw: JSON.stringify({ version: 1, completed }),
+    gameRaw: JSON.stringify(game),
+    summary: {
+      topics: completed.length,
+      mastered: game.mastered.length,
+      practiceDays: Object.keys(game.practiceDays).length,
     },
   }
+}
+
+function union<T>(left: T[], right: T[]) {
+  return [...new Set([...left, ...right])]
+}
+
+export function mergeBackup(
+  stored: { learning: string; game: string },
+  backup: RestoredProgress,
+  today: string,
+): RestoredProgress {
+  const completed = union(parseProgress(stored.learning), parseProgress(backup.learningRaw))
+  const local = parseGameProgress(stored.game, today)
+  const imported = parseGameProgress(backup.gameRaw, today)
+  for (const [day, questions] of Object.entries(imported.practiceDays)) {
+    local.practiceDays[day] = union(local.practiceDays[day] ?? [], questions)
+  }
+  // Prefer the latest review. On the same day, a miss takes priority.
+  for (const id of Object.keys(imported.reviews) as (keyof GameProgress['reviews'])[]) {
+    const next = imported.reviews[id]!
+    const current = local.reviews[id]
+    if (!current || next.lastReviewed > current.lastReviewed ||
+        (next.lastReviewed === current.lastReviewed && next.due < current.due))
+      local.reviews[id] = next
+  }
+  local.mastered = union(local.mastered, imported.mastered)
+  local.saved = union(local.saved, imported.saved)
+  return restored(completed, local)
 }
