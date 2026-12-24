@@ -35,4 +35,5 @@ export function readLearningProgressRaw() {
 /** Replaces stored progress, e.g. from a validated backup. */
 export function replaceLearningProgress(raw: string) {
   store.save(() => raw)
+  return !store.getSnapshot().temporary
 }
