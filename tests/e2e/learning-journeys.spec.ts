@@ -102,5 +102,5 @@ test('alternating practice edits in two tabs preserve mastery, saved checks and 
   await expect(page.getByLabel('Weekly goal', { exact: true })).toHaveValue('7')
   await first.getByRole('button', { name: 'Practice saved checks' }).click()
   await expect(first.getByLabel('Choose a check').locator('option')).toHaveCount(2)
-  await expect(first).toContainText('2 / 6 mastered')
+  await expect(first).toContainText(`2 / ${practiceQuestions.length} mastered`)
 })

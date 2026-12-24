@@ -85,6 +85,8 @@ test('daily challenge scores first attempts, explains misses, and replays withou
 test('focused practice keeps feedback visible, advances through remaining checks and handles empty queues', async ({
   page,
 }) => {
+  // This journey now completes all 15 questions on every browser.
+  test.setTimeout(60_000)
   await page.clock.setFixedTime(new Date(`${day}T12:00:00`))
   await page.goto('/gamification')
   await expect(page.getByRole('button', { name: 'Start daily challenge' })).toBeEnabled()
